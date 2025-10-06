@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atualização de Estoque</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .file-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 100%;
+        }
+        .file-input-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .file-input-group input[type="file"] {
+            border: 1px solid #ccc;
+            padding: 8px;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #statusMessage {
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #555;
+        }
+        #downloadLink {
+            display: none;
+            margin-top: 20px;
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        #downloadLink:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Atualização de Estoque</h1>
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="file-input-group">
+                <label for="file_padrao">Planilha Padrão (.csv):</label>
+                <input type="file" id="file_padrao" name="file_padrao" accept=".csv" required>
+            </div>
+            <div class="file-input-group">
+                <label for="file_3ce">Planilha 3CE (.csv):</label>
+                <input type="file" id="file_3ce" name="file_3ce" accept=".csv" required>
+            </div>
+            <div class="file-input-group">
+                <label for="file_2sp">Planilha 2SP (.csv):</label>
+                <input type="file" id="file_2sp" name="file_2sp" accept=".csv" required>
+            </div>
+            <div class="file-input-group">
+                <label for="file_1sc">Planilha 1SC (.csv):</label>
+                <input type="file" id="file_1sc" name="file_1sc" accept=".csv" required>
+            </div>
+            <button type="submit">Processar e Atualizar Estoque</button>
+        </form>
+        <p id="statusMessage"></p>
+        <a id="downloadLink" href="/download_estoque" download="estoque_atualizado.csv">Baixar Estoque Atualizado</a>
+    </div>
+
+    <script>
+        document.getElementById("uploadForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const statusMessage = document.getElementById("statusMessage");
+            const downloadLink = document.getElementById("downloadLink");
+
+            statusMessage.textContent = "Enviando e processando estoque... Por favor, aguarde.";
+            downloadLink.style.display = "none";
+
+            const formData = new FormData(event.target);
+
+            try {
+                const response = await fetch("/upload", {
+                    method: "POST",
+                    body: formData,
+                });
+                const data = await response.json();
+
+                if (data.status === "success") {
+                    statusMessage.textContent = data.message + " Você pode baixar o arquivo agora.";
+                    downloadLink.style.display = "block";
+                } else {
+                    statusMessage.textContent = "Erro: " + data.message;
+                }
+            } catch (error) {
+                statusMessage.textContent = "Ocorreu um erro ao conectar com o servidor: " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
+
